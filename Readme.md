@@ -64,3 +64,8 @@ Viraj More · [GitHub](https://github.com/virajmore0101-vm)
 **Day 7**: add, list, update status, delete, and saving in the browser all working
 
 ![Day 7](Screenshots/day-07.png)
+
+### Day 13
+Edit, dark mode, newest-first sorting and summary counts working.
+
+![Day 13](Screenshots/day-13.png)
