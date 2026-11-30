@@ -14,6 +14,9 @@ A simple web app to keep track of the jobs you've applied to. Record the company
 - Summary counts (total, interviewing, offers, rejected) that update live
 - "Are you sure?" confirmation before deleting
 - Readable dates, like 5 June 2006
+- Edit an existing application
+- Dark mode that remembers your choice
+- Newest applications appear first
 
 ## Built with
 - HTML
@@ -49,7 +52,10 @@ No installation needed.
 - Using Git to save my progress step by step and publish it on GitHub
 
 ## Coming next
-- Empty-state message, newest-first sorting, and editing an application
+- Dashboard with charts
+- Kanban board with drag and drop
+- Export and import
+- Live version on GitHub Pages
 
 ## Author
 Viraj More · [GitHub](https://github.com/virajmore0101-vm)
