@@ -119,3 +119,17 @@ themeButton.addEventListener("click", function () {
     localStorage.setItem("theme", document.body.classList.contains("dark") ? "dark" : "light");
     setThemeLabel();
 });
+
+var statusChart;
+function drawChart() {
+    const labels = ["Applied", "Interviewing", "Offer", "Rejected"];
+    const counts = labels.map(function (s) {
+        return applications.filter(function (a) { return a.status === s; }).length;
+    });
+    if (statusChart) statusChart.destroy();
+    statusChart = new Chart(document.querySelector("#statusChart"), {
+        type: "bar",
+        data: { labels: labels, datasets: [{ data: counts }] },
+        options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+    });
+}
