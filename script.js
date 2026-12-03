@@ -11,6 +11,7 @@ function updateSummary() {
         " · Offers: " + offers +
         " · Rejected: " + rejected;
             document.querySelector("#empty").style.display = applications.length === 0 ? "block" : "none";
+                drawChart();
 }
 function showApplication(app) {
     const item = document.createElement("li");
