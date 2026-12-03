@@ -154,3 +154,19 @@ body.dark input, body.dark select, body.dark textarea { background: #2a2a2a; col
 body.dark #search, body.dark #statusFilter { background: #2a2a2a; color: #eee; border-color: #444; }
 body.dark .details { color: #aaa; }
 body.dark #theme { background: #2a2a2a; color: #eee; border-color: #444; }
+.charts {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin: 16px 0;
+}
+
+.chart-box {
+    height: 220px;
+}
+
+@media (max-width: 600px) {
+    .charts {
+        grid-template-columns: 1fr;
+    }
+}
