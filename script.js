@@ -215,3 +215,38 @@ viewToggle.addEventListener("click", function () {
     document.querySelector("#list").style.display = boardOn ? "none" : "";
     viewToggle.textContent = boardOn ? "List view" : "Board view";
 });
+
+document.querySelector("#exportBtn").addEventListener("click", function () {
+    const blob = new Blob([JSON.stringify(applications, null, 2)], { type: "application/json" });
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = "job-applications.json";
+    link.click();
+});
+
+document.querySelector("#importFile").addEventListener("change", function (event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function () {
+        try {
+            const data = JSON.parse(reader.result);
+            if (!Array.isArray(data) || !data.every(function (a) { return a && a.company && a.role; })) {
+                throw new Error("bad file");
+            }
+            if (!confirm("Replace your " + applications.length + " applications with " + data.length + " from the file?")) {
+                event.target.value = "";
+                return;
+            }
+            applications = data;
+            localStorage.setItem("applications", JSON.stringify(applications));
+            document.querySelector("#list").innerHTML = "";
+            applications.forEach(showApplication);
+            updateSummary();
+        } catch (error) {
+            alert("That file is not a valid export.");
+        }
+        event.target.value = "";
+    };
+    reader.readAsText(file);
+});

@@ -222,6 +222,19 @@ textarea:focus {
     cursor: pointer;
 }
 
+#exportBtn,
+.importLabel {
+    display: inline-block;
+    margin: 12px 0 0 8px;
+    padding: 8px 14px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+    font-size: 13.33px;
+}
+
 .board {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
