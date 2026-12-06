@@ -1,9 +1,19 @@
+* {
+    box-sizing: border-box;
+}
+
+html {
+    -webkit-text-size-adjust: 100%;
+}
+
 body {
     font-family: "Inter", Arial, sans-serif;
     background-color: #f5f5f5;
     max-width: 700px;
+    width: 100%;
     margin: 0 auto;
     padding: 20px;
+    overflow-x: hidden;
 }
 
 h1 {
@@ -28,12 +38,11 @@ form input,
 form select,
 form textarea {
     width: 100%;
-    padding: 8px;
+    padding: 6px 8px;
     margin-top: 4px;
     border: 1px solid #ccc;
     border-radius: 6px;
     font-size: 14px;
-    box-sizing: border-box;
 }
 
 form button {
@@ -47,14 +56,14 @@ form button {
     cursor: pointer;
 }
 
-form input,
-form select,
-form textarea {
-    padding: 6px 8px;
-}
-
 h2 {
     margin-top: 32px;
+}
+
+.controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
 }
 
 #search,
@@ -63,6 +72,23 @@ h2 {
     border: 1px solid #ccc;
     border-radius: 6px;
     font-size: 14px;
+}
+
+#search {
+    flex: 1 1 180px;
+    min-width: 0;
+}
+
+#statusFilter {
+    flex: 0 1 auto;
+    min-width: 0;
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
 }
 
 #list {
@@ -78,6 +104,7 @@ h2 {
     margin-bottom: 10px;
     animation: fadeIn 0.3s ease;
     transition: transform 0.15s ease, box-shadow 0.15s ease;
+    overflow-wrap: anywhere;
 }
 
 #list li:hover {
@@ -93,6 +120,10 @@ h2 {
     border: none;
     border-radius: 6px;
     cursor: pointer;
+}
+
+#list button.edit {
+    background: royalblue;
 }
 
 .details {
@@ -129,31 +160,6 @@ h2 {
     color: #991b1b;
 }
 
-@media (max-width: 600px) {
-    body {
-        padding: 12px;
-    }
-
-    h1 {
-        font-size: 24px;
-    }
-
-    form {
-        padding: 14px;
-    }
-
-    #search,
-    #statusFilter {
-        width: 100%;
-        margin-bottom: 8px;
-        box-sizing: border-box;
-    }
-}
-
-#list button.edit {
-    background: royalblue;
-}
-
 #theme {
     float: right;
     padding: 6px 12px;
@@ -173,19 +179,21 @@ body.dark #theme { background: #2a2a2a; color: #eee; border-color: #444; }
 
 .charts {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 16px;
     margin: 16px 0;
 }
 
 .chart-box {
+    position: relative;
+    min-width: 0;
+    max-width: 100%;
     height: 220px;
+    overflow: hidden;
 }
 
-@media (max-width: 600px) {
-    .charts {
-        grid-template-columns: 1fr;
-    }
+.chart-box canvas {
+    max-width: 100%;
 }
 
 @keyframes fadeIn {
@@ -212,20 +220,10 @@ textarea:focus {
     outline-offset: 1px;
 }
 
-#viewToggle {
-    margin: 12px 0 0;
-    padding: 8px 14px;
-    border: 1px solid #ccc;
-    border-radius: 6px;
-    background: transparent;
-    color: inherit;
-    cursor: pointer;
-}
-
+#viewToggle,
 #exportBtn,
 .importLabel {
     display: inline-block;
-    margin: 12px 0 0 8px;
     padding: 8px 14px;
     border: 1px solid #ccc;
     border-radius: 6px;
@@ -237,7 +235,7 @@ textarea:focus {
 
 .board {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 12px;
     margin-top: 16px;
 }
@@ -247,6 +245,7 @@ textarea:focus {
     border-radius: 10px;
     padding: 10px;
     min-height: 120px;
+    min-width: 0;
 }
 
 .column h3 {
@@ -266,6 +265,7 @@ textarea:focus {
     margin-bottom: 8px;
     font-size: 14px;
     cursor: grab;
+    overflow-wrap: anywhere;
 }
 
 body.dark .kcard {
@@ -273,8 +273,41 @@ body.dark .kcard {
     border-color: #333;
 }
 
-@media (max-width: 600px) {
+.footer {
+    margin: 40px 0 20px;
+    text-align: center;
+    font-size: 13px;
+    opacity: 0.7;
+}
+
+@media (max-width: 760px) {
+    .charts {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
     .board {
-        grid-template-columns: 1fr;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    body {
+        padding: 12px;
+    }
+
+    h1 {
+        font-size: 24px;
+    }
+
+    form {
+        padding: 14px;
+    }
+
+    .board {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    #statusFilter {
+        flex: 1 1 100%;
     }
 }
