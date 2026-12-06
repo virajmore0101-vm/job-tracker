@@ -1,4 +1,4 @@
-# Job Application Tracker
+=# Job Application Tracker
 
 A simple web app to keep track of the jobs you've applied to. Record the company, role, date, status, and notes for each application, all in one place.
 
@@ -77,3 +77,8 @@ Viraj More · [GitHub](https://github.com/virajmore0101-vm)
 Edit, dark mode, newest-first sorting and summary counts working.
 
 ![Day 13](Screenshots/day-13.png)
+
+### Day 16
+Kanban board, charts, export and import, and a live demo.
+
+![Day 16](Screenshots/day-16.png) 
