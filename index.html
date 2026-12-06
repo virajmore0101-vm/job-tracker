@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
-    <head>
+<head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Job Tracker</title>
@@ -12,46 +12,52 @@
 <body>
     <button id="theme" type="button">Dark mode</button>
     <h1>My Job Tracker</h1>
-                <form>
-            <label for="company">Company</label>
-            <input type="text" id="company"required>
+    <form>
+        <label for="company">Company</label>
+        <input type="text" id="company" required>
 
-            <label for="role">Role</label>
-            <input type="text" id="role"required>
+        <label for="role">Role</label>
+        <input type="text" id="role" required>
 
-            <label for="date">Application date</label>
-            <input type="date" id="date"required>
-            <label for="status">Status</label>
-<select id="status">
-    <option>Applied</option>
-    <option>Interviewing</option>
-    <option>Offer</option>
-    <option>Rejected</option>
-</select>
+        <label for="date">Application date</label>
+        <input type="date" id="date" required>
 
-<label for="notes">Notes</label>
-<textarea id="notes"></textarea>
+        <label for="status">Status</label>
+        <select id="status">
+            <option>Applied</option>
+            <option>Interviewing</option>
+            <option>Offer</option>
+            <option>Rejected</option>
+        </select>
 
-<button>Add application</button>
-        </form>
-        <h2>My Applications</h2>
-        <p id="summary"></p>
-        <div class="charts">
-    <div class="chart-box"><canvas id="statusChart"></canvas></div>
-    <div class="chart-box"><canvas id="monthChart"></canvas></div>
-</div>
-        <input type="text" id="search" placeholder="Search company or role">
+        <label for="notes">Notes</label>
+        <textarea id="notes"></textarea>
 
-<select id="statusFilter">
-    <option value="">All statuses</option>
-    <option>Applied</option>
-    <option>Interviewing</option>
-    <option>Offer</option>
-    <option>Rejected</option>
-</select>
-<ul id="list"></ul>
-<p id="empty">No applications yet. Add your first one above.</p>
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-        <script src="script.js"></script>
-        </body>
-</html> 
+        <button>Add application</button>
+    </form>
+
+    <h2>My Applications</h2>
+    <p id="summary"></p>
+    <div class="charts">
+        <div class="chart-box"><canvas id="statusChart"></canvas></div>
+        <div class="chart-box"><canvas id="monthChart"></canvas></div>
+    </div>
+
+    <input type="text" id="search" placeholder="Search company or role">
+    <select id="statusFilter">
+        <option value="">All statuses</option>
+        <option>Applied</option>
+        <option>Interviewing</option>
+        <option>Offer</option>
+        <option>Rejected</option>
+    </select>
+
+    <button id="viewToggle" type="button">Board view</button>
+    <div id="board" class="board" style="display: none;"></div>
+    <ul id="list"></ul>
+    <p id="empty">No applications yet. Add your first one above.</p>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>

@@ -1,5 +1,5 @@
- body {
-    font-family: Arial, sans-serif;
+body {
+    font-family: "Inter", Arial, sans-serif;
     background-color: #f5f5f5;
     max-width: 700px;
     margin: 0 auto;
@@ -9,6 +9,7 @@
 h1 {
     color: royalblue;
 }
+
 form {
     background-color: white;
     padding: 20px;
@@ -45,11 +46,13 @@ form button {
     font-size: 14px;
     cursor: pointer;
 }
+
 form input,
 form select,
 form textarea {
     padding: 6px 8px;
 }
+
 h2 {
     margin-top: 32px;
 }
@@ -73,6 +76,13 @@ h2 {
     border-radius: 10px;
     padding: 12px 16px;
     margin-bottom: 10px;
+    animation: fadeIn 0.3s ease;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+#list li:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
 }
 
 #list button {
@@ -84,11 +94,13 @@ h2 {
     border-radius: 6px;
     cursor: pointer;
 }
+
 .details {
     color: #666;
     font-size: 13px;
     margin: 4px 0 8px;
 }
+
 .status {
     padding: 5px 10px;
     border: none;
@@ -116,6 +128,7 @@ h2 {
     background-color: #fee2e2;
     color: #991b1b;
 }
+
 @media (max-width: 600px) {
     body {
         padding: 12px;
@@ -136,9 +149,11 @@ h2 {
         box-sizing: border-box;
     }
 }
+
 #list button.edit {
     background: royalblue;
 }
+
 #theme {
     float: right;
     padding: 6px 12px;
@@ -147,6 +162,7 @@ h2 {
     background: white;
     cursor: pointer;
 }
+
 body.dark { background: #121212; color: #eee; }
 body.dark h2 { color: #eee; }
 body.dark form, body.dark #list li { background: #1e1e1e; border-color: #333; }
@@ -154,6 +170,7 @@ body.dark input, body.dark select, body.dark textarea { background: #2a2a2a; col
 body.dark #search, body.dark #statusFilter { background: #2a2a2a; color: #eee; border-color: #444; }
 body.dark .details { color: #aaa; }
 body.dark #theme { background: #2a2a2a; color: #eee; border-color: #444; }
+
 .charts {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -169,20 +186,6 @@ body.dark #theme { background: #2a2a2a; color: #eee; border-color: #444; }
     .charts {
         grid-template-columns: 1fr;
     }
-}
-
-body {
-    font-family: "Inter", Arial, sans-serif;
-}
-
-#list li {
-    animation: fadeIn 0.3s ease;
-    transition: transform 0.15s ease, box-shadow 0.15s ease;
-}
-
-#list li:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
 }
 
 @keyframes fadeIn {
@@ -207,4 +210,58 @@ select:focus,
 textarea:focus {
     outline: 2px solid royalblue;
     outline-offset: 1px;
+}
+
+#viewToggle {
+    margin: 12px 0 0;
+    padding: 8px 14px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+}
+
+.board {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-top: 16px;
+}
+
+.column {
+    background: rgba(128, 128, 128, 0.08);
+    border-radius: 10px;
+    padding: 10px;
+    min-height: 120px;
+}
+
+.column h3 {
+    margin: 4px 0 10px;
+    font-size: 14px;
+}
+
+.column.over {
+    outline: 2px dashed royalblue;
+}
+
+.kcard {
+    background: white;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    padding: 10px;
+    margin-bottom: 8px;
+    font-size: 14px;
+    cursor: grab;
+}
+
+body.dark .kcard {
+    background: #1e1e1e;
+    border-color: #333;
+}
+
+@media (max-width: 600px) {
+    .board {
+        grid-template-columns: 1fr;
+    }
 }
