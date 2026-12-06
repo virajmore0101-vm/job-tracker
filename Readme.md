@@ -2,6 +2,10 @@
 
 A simple web app to keep track of the jobs you've applied to. Record the company, role, date, status, and notes for each application, all in one place.
 
+## Live demo
+
+https://virajmore0101-vm.github.io/job-tracker/
+
 ## Features
 - Add a job application with company, role, application date, status, and notes
 - See all your applications in a list
@@ -17,6 +21,10 @@ A simple web app to keep track of the jobs you've applied to. Record the company
 - Edit an existing application
 - Dark mode that remembers your choice
 - Newest applications appear first
+- Dashboard with a status chart and a monthly chart
+- Kanban board with drag and drop
+- Export and import your data
+- Live demo on GitHub Pages
 
 ## Built with
 - HTML
