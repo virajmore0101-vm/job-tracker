@@ -132,6 +132,17 @@ h2 {
     margin: 4px 0 8px;
 }
 
+.followup {
+    color: #666;
+    font-size: 13px;
+    margin: 0 0 8px;
+}
+
+.followup.due {
+    color: #b45309;
+    font-weight: 600;
+}
+
 .status {
     padding: 5px 10px;
     border: none;
@@ -175,6 +186,8 @@ body.dark form, body.dark #list li { background: #1e1e1e; border-color: #333; }
 body.dark input, body.dark select, body.dark textarea { background: #2a2a2a; color: #eee; border-color: #444; }
 body.dark #search, body.dark #statusFilter { background: #2a2a2a; color: #eee; border-color: #444; }
 body.dark .details { color: #aaa; }
+body.dark .followup { color: #aaa; }
+body.dark .followup.due { color: #fbbf24; }
 body.dark #theme { background: #2a2a2a; color: #eee; border-color: #444; }
 
 .charts {

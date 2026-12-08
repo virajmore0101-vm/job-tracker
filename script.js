@@ -2,15 +2,28 @@ const form = document.querySelector("form");
 let applications = JSON.parse(localStorage.getItem("applications")) || [];
 let editing = null;
 
+function todayString() {
+    const d = new Date();
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+}
+
+function isDue(a) {
+    if (!a.followUp) return false;
+    if (a.status !== "Applied" && a.status !== "Interviewing") return false;
+    return a.followUp <= todayString();
+}
+
 function updateSummary() {
     const interviewing = applications.filter(function (a) { return a.status === "Interviewing"; }).length;
     const offers = applications.filter(function (a) { return a.status === "Offer"; }).length;
     const rejected = applications.filter(function (a) { return a.status === "Rejected"; }).length;
+    const due = applications.filter(isDue).length;
     document.querySelector("#summary").textContent =
         "Total: " + applications.length +
         " · Interviewing: " + interviewing +
         " · Offers: " + offers +
-        " · Rejected: " + rejected;
+        " · Rejected: " + rejected +
+        " · Follow-ups due: " + due;
     document.querySelector("#empty").style.display = applications.length === 0 ? "block" : "none";
     drawChart();
     drawMonthChart();
@@ -31,6 +44,21 @@ function showApplication(app) {
     item.appendChild(title);
     item.appendChild(details);
 
+    const follow = document.createElement("div");
+    function refreshFollow() {
+        if (!app.followUp) {
+            follow.style.display = "none";
+            return;
+        }
+        follow.style.display = "";
+        const due = isDue(app);
+        follow.className = "followup" + (due ? " due" : "");
+        const pretty = new Date(app.followUp).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+        follow.textContent = (due ? "Follow up now · " : "Follow up on ") + pretty;
+    }
+    refreshFollow();
+    item.appendChild(follow);
+
     const statusSelect = document.createElement("select");
     ["Applied", "Interviewing", "Offer", "Rejected"].forEach(function (status) {
         const option = document.createElement("option");
@@ -45,6 +73,7 @@ function showApplication(app) {
         app.status = statusSelect.value;
         statusSelect.className = "status " + app.status.toLowerCase();
         localStorage.setItem("applications", JSON.stringify(applications));
+        refreshFollow();
         updateSummary();
     });
 
@@ -71,6 +100,7 @@ function showApplication(app) {
         document.querySelector("#company").value = app.company;
         document.querySelector("#role").value = app.role;
         document.querySelector("#date").value = app.date;
+        document.querySelector("#followup").value = app.followUp || "";
         document.querySelector("#status").value = app.status;
         document.querySelector("#notes").value = app.notes;
         editing = app;
@@ -89,6 +119,7 @@ form.addEventListener("submit", function (event) {
     const company = document.querySelector("#company").value;
     const role = document.querySelector("#role").value;
     const date = document.querySelector("#date").value;
+    const followUp = document.querySelector("#followup").value;
     const status = document.querySelector("#status").value;
     const notes = document.querySelector("#notes").value;
 
@@ -96,6 +127,7 @@ form.addEventListener("submit", function (event) {
         editing.company = company;
         editing.role = role;
         editing.date = date;
+        editing.followUp = followUp;
         editing.status = status;
         editing.notes = notes;
         editing = null;
@@ -108,7 +140,7 @@ form.addEventListener("submit", function (event) {
         return;
     }
 
-    const application = { company: company, role: role, date: date, status: status, notes: notes };
+    const application = { company: company, role: role, date: date, followUp: followUp, status: status, notes: notes };
     applications.unshift(application);
     localStorage.setItem("applications", JSON.stringify(applications));
     document.querySelector("#list").innerHTML = "";
@@ -198,7 +230,7 @@ function drawBoard() {
             const card = document.createElement("div");
             card.className = "kcard";
             card.draggable = true;
-            card.textContent = app.company + " · " + app.role;
+            card.textContent = app.company + " · " + app.role + (isDue(app) ? " ⏰" : "");
             card.addEventListener("dragstart", function (event) {
                 event.dataTransfer.setData("text/plain", String(applications.indexOf(app)));
             });
