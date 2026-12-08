@@ -25,6 +25,9 @@ https://virajmore0101-vm.github.io/job-tracker/
 - Kanban board with drag and drop
 - Export and import your data
 - Live demo on GitHub Pages
+- Follow-up dates with due reminders
+- Tags on applications, with a tag filter
+- Sorting by date, company, status or follow-up date
 
 ## Built with
 - HTML

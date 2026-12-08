@@ -1,6 +1,7 @@
 const form = document.querySelector("form");
 let applications = JSON.parse(localStorage.getItem("applications")) || [];
 let editing = null;
+const statusOrder = { Applied: 0, Interviewing: 1, Offer: 2, Rejected: 3 };
 
 function todayString() {
     const d = new Date();
@@ -11,6 +12,36 @@ function isDue(a) {
     if (!a.followUp) return false;
     if (a.status !== "Applied" && a.status !== "Interviewing") return false;
     return a.followUp <= todayString();
+}
+
+function parseTags(text) {
+    return text.split(",")
+        .map(function (t) { return t.trim().toLowerCase(); })
+        .filter(function (t, i, all) { return t && all.indexOf(t) === i; });
+}
+
+function refreshTagFilter() {
+    const select = document.querySelector("#tagFilter");
+    const current = select.value;
+    const all = [];
+    applications.forEach(function (a) {
+        (a.tags || []).forEach(function (t) {
+            if (all.indexOf(t) === -1) all.push(t);
+        });
+    });
+    all.sort();
+    select.innerHTML = "";
+    const first = document.createElement("option");
+    first.value = "";
+    first.textContent = "All tags";
+    select.appendChild(first);
+    all.forEach(function (t) {
+        const option = document.createElement("option");
+        option.value = t;
+        option.textContent = t;
+        select.appendChild(option);
+    });
+    select.value = all.indexOf(current) === -1 ? "" : current;
 }
 
 function updateSummary() {
@@ -25,9 +56,48 @@ function updateSummary() {
         " · Rejected: " + rejected +
         " · Follow-ups due: " + due;
     document.querySelector("#empty").style.display = applications.length === 0 ? "block" : "none";
+    refreshTagFilter();
     drawChart();
     drawMonthChart();
     drawBoard();
+}
+
+function visibleApplications() {
+    const text = document.querySelector("#search").value.toLowerCase();
+    const status = document.querySelector("#statusFilter").value;
+    const tag = document.querySelector("#tagFilter").value;
+    const sort = document.querySelector("#sortBy").value;
+
+    const result = applications.filter(function (a) {
+        const haystack = (a.company + " " + a.role + " " + (a.tags || []).join(" ")).toLowerCase();
+        const matchesText = haystack.includes(text);
+        const matchesStatus = status === "" || a.status === status;
+        const matchesTag = tag === "" || (a.tags || []).indexOf(tag) !== -1;
+        return matchesText && matchesStatus && matchesTag;
+    });
+
+    if (sort === "date") {
+        result.sort(function (a, b) { return (b.date || "").localeCompare(a.date || ""); });
+    } else if (sort === "company") {
+        result.sort(function (a, b) { return a.company.toLowerCase().localeCompare(b.company.toLowerCase()); });
+    } else if (sort === "status") {
+        result.sort(function (a, b) { return statusOrder[a.status] - statusOrder[b.status]; });
+    } else if (sort === "followup") {
+        result.sort(function (a, b) {
+            if (!a.followUp && !b.followUp) return 0;
+            if (!a.followUp) return 1;
+            if (!b.followUp) return -1;
+            return a.followUp.localeCompare(b.followUp);
+        });
+    }
+    return result;
+}
+
+function renderList() {
+    document.querySelector("#list").innerHTML = "";
+    const shown = visibleApplications();
+    shown.forEach(showApplication);
+    document.querySelector("#noMatch").style.display = applications.length > 0 && shown.length === 0 ? "block" : "none";
 }
 
 function showApplication(app) {
@@ -59,6 +129,22 @@ function showApplication(app) {
     refreshFollow();
     item.appendChild(follow);
 
+    if ((app.tags || []).length > 0) {
+        const tagBox = document.createElement("div");
+        tagBox.className = "tags";
+        app.tags.forEach(function (t) {
+            const chip = document.createElement("span");
+            chip.className = "tag";
+            chip.textContent = t;
+            chip.addEventListener("click", function () {
+                document.querySelector("#tagFilter").value = t;
+                renderList();
+            });
+            tagBox.appendChild(chip);
+        });
+        item.appendChild(tagBox);
+    }
+
     const statusSelect = document.createElement("select");
     ["Applied", "Interviewing", "Offer", "Rejected"].forEach(function (status) {
         const option = document.createElement("option");
@@ -86,8 +172,8 @@ function showApplication(app) {
             const index = applications.indexOf(app);
             applications.splice(index, 1);
             localStorage.setItem("applications", JSON.stringify(applications));
-            item.remove();
             updateSummary();
+            renderList();
         }
     });
 
@@ -102,6 +188,7 @@ function showApplication(app) {
         document.querySelector("#date").value = app.date;
         document.querySelector("#followup").value = app.followUp || "";
         document.querySelector("#status").value = app.status;
+        document.querySelector("#tags").value = (app.tags || []).join(", ");
         document.querySelector("#notes").value = app.notes;
         editing = app;
         document.querySelector("form button").textContent = "Save changes";
@@ -111,8 +198,12 @@ function showApplication(app) {
     document.querySelector("#list").appendChild(item);
 }
 
-applications.forEach(showApplication);
 updateSummary();
+renderList();
+
+["#search", "#statusFilter", "#tagFilter", "#sortBy"].forEach(function (selector) {
+    document.querySelector(selector).addEventListener(selector === "#search" ? "input" : "change", renderList);
+});
 
 form.addEventListener("submit", function (event) {
     event.preventDefault();
@@ -121,6 +212,7 @@ form.addEventListener("submit", function (event) {
     const date = document.querySelector("#date").value;
     const followUp = document.querySelector("#followup").value;
     const status = document.querySelector("#status").value;
+    const tags = parseTags(document.querySelector("#tags").value);
     const notes = document.querySelector("#notes").value;
 
     if (editing) {
@@ -129,24 +221,23 @@ form.addEventListener("submit", function (event) {
         editing.date = date;
         editing.followUp = followUp;
         editing.status = status;
+        editing.tags = tags;
         editing.notes = notes;
         editing = null;
         localStorage.setItem("applications", JSON.stringify(applications));
-        document.querySelector("#list").innerHTML = "";
-        applications.forEach(showApplication);
-        updateSummary();
         form.reset();
         document.querySelector("form button").textContent = "Add application";
+        updateSummary();
+        renderList();
         return;
     }
 
-    const application = { company: company, role: role, date: date, followUp: followUp, status: status, notes: notes };
+    const application = { company: company, role: role, date: date, followUp: followUp, status: status, tags: tags, notes: notes };
     applications.unshift(application);
     localStorage.setItem("applications", JSON.stringify(applications));
-    document.querySelector("#list").innerHTML = "";
-    applications.forEach(showApplication);
-    updateSummary();
     form.reset();
+    updateSummary();
+    renderList();
 });
 
 const themeButton = document.querySelector("#theme");
@@ -221,10 +312,11 @@ function drawBoard() {
             if (app && app.status !== status) {
                 app.status = status;
                 localStorage.setItem("applications", JSON.stringify(applications));
-                document.querySelector("#list").innerHTML = "";
-                applications.forEach(showApplication);
+                updateSummary();
+                renderList();
+            } else {
+                updateSummary();
             }
-            updateSummary();
         });
         items.forEach(function (app) {
             const card = document.createElement("div");
@@ -272,9 +364,8 @@ document.querySelector("#importFile").addEventListener("change", function (event
             }
             applications = data;
             localStorage.setItem("applications", JSON.stringify(applications));
-            document.querySelector("#list").innerHTML = "";
-            applications.forEach(showApplication);
             updateSummary();
+            renderList();
         } catch (error) {
             alert("That file is not a valid export.");
         }
