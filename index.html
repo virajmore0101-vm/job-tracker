@@ -11,80 +11,93 @@
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <button id="theme" type="button">Dark mode</button>
-    <h1>My Job Tracker</h1>
-    <form>
-        <label for="company">Company</label>
-        <input type="text" id="company" required>
+    <a class="skip-link" href="#applications">Skip to applications</a>
+    <main>
+        <button id="theme" type="button">Dark mode</button>
+        <h1>My Job Tracker</h1>
 
-        <label for="role">Role</label>
-        <input type="text" id="role" required>
+        <form>
+            <label for="company">Company</label>
+            <input type="text" id="company" required>
 
-        <label for="date">Application date</label>
-        <input type="date" id="date" required>
+            <label for="role">Role</label>
+            <input type="text" id="role" required>
 
-        <label for="followup">Follow-up date (optional)</label>
-        <input type="date" id="followup">
+            <label for="date">Application date</label>
+            <input type="date" id="date" required>
 
-        <label for="status">Status</label>
-        <select id="status">
-            <option>Applied</option>
-            <option>Interviewing</option>
-            <option>Offer</option>
-            <option>Rejected</option>
-        </select>
+            <label for="followup">Follow-up date (optional)</label>
+            <input type="date" id="followup">
 
-        <label for="tags">Tags (comma separated, optional)</label>
-        <input type="text" id="tags" placeholder="e.g. remote, referral">
+            <label for="status">Status</label>
+            <select id="status">
+                <option>Applied</option>
+                <option>Interviewing</option>
+                <option>Offer</option>
+                <option>Rejected</option>
+            </select>
 
-        <label for="notes">Notes</label>
-        <textarea id="notes"></textarea>
+            <label for="tags">Tags (comma separated, optional)</label>
+            <input type="text" id="tags" placeholder="e.g. remote, referral">
 
-        <button>Add application</button>
-    </form>
+            <label for="notes">Notes</label>
+            <textarea id="notes"></textarea>
 
-    <h2>My Applications</h2>
-    <p id="summary"></p>
-    <div class="charts">
-        <div class="chart-box"><canvas id="statusChart"></canvas></div>
-        <div class="chart-box"><canvas id="monthChart"></canvas></div>
-    </div>
+            <p id="formError" class="form-error" role="alert"></p>
+            <button id="submitBtn">Add application</button>
+        </form>
 
-    <div class="controls">
-        <input type="text" id="search" placeholder="Search company, role or tag">
-        <select id="statusFilter">
-            <option value="">All statuses</option>
-            <option>Applied</option>
-            <option>Interviewing</option>
-            <option>Offer</option>
-            <option>Rejected</option>
-        </select>
-        <select id="tagFilter">
-            <option value="">All tags</option>
-        </select>
-        <select id="sortBy">
-            <option value="added">Sort: Newest added</option>
-            <option value="date">Sort: Application date</option>
-            <option value="company">Sort: Company A-Z</option>
-            <option value="status">Sort: Status</option>
-            <option value="followup">Sort: Follow-up date</option>
-        </select>
-    </div>
+        <h2 id="applications">My Applications</h2>
+        <p id="summary" aria-live="polite"></p>
+        <div class="charts">
+            <div class="chart-box"><canvas id="statusChart" role="img" aria-label="Bar chart of applications by status"></canvas></div>
+            <div class="chart-box"><canvas id="monthChart" role="img" aria-label="Bar chart of applications by month"></canvas></div>
+        </div>
 
-    <div class="actions">
-        <button id="viewToggle" type="button">Board view</button>
-        <button id="exportBtn" type="button">Export</button>
-        <label class="importLabel">Import<input type="file" id="importFile" accept=".json" hidden></label>
-    </div>
+        <div class="controls">
+            <input type="text" id="search" placeholder="Search company, role or tag" aria-label="Search applications">
+            <select id="statusFilter" aria-label="Filter by status">
+                <option value="">All statuses</option>
+                <option>Applied</option>
+                <option>Interviewing</option>
+                <option>Offer</option>
+                <option>Rejected</option>
+            </select>
+            <select id="tagFilter" aria-label="Filter by tag">
+                <option value="">All tags</option>
+            </select>
+            <select id="sortBy" aria-label="Sort applications">
+                <option value="added">Sort: Newest added</option>
+                <option value="date">Sort: Application date</option>
+                <option value="company">Sort: Company A-Z</option>
+                <option value="status">Sort: Status</option>
+                <option value="followup">Sort: Follow-up date</option>
+            </select>
+        </div>
 
-    <div id="board" class="board" style="display: none;"></div>
-    <ul id="list"></ul>
-    <p id="empty">No applications yet. Add your first one above.</p>
-    <p id="noMatch">No applications match your search or filters.</p>
+        <div class="actions">
+            <button id="viewToggle" type="button">Board view</button>
+            <button id="exportBtn" type="button">Export</button>
+            <button id="importBtn" type="button">Import</button>
+            <input type="file" id="importFile" accept=".json" hidden>
+        </div>
 
-    <footer class="footer">Built by Viraj More · <a href="https://github.com/virajmore0101-vm/job-tracker">View on GitHub</a></footer>
+        <div id="board" class="board" style="display: none;"></div>
+        <ul id="list"></ul>
+        <p id="empty">No applications yet. Add your first one above.</p>
+        <p id="noMatch">No applications match your search or filters.</p>
+    </main>
+
+    <footer class="footer">
+        <p class="shortcuts">Shortcuts: / search · n new application · b board view · t theme · Esc cancel · ← → move a Board card</p>
+        <p>Built by Viraj More · <a href="https://github.com/virajmore0101-vm/job-tracker">View on GitHub</a></p>
+    </footer>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="charts.js"></script>
+    <script src="board.js"></script>
     <script src="script.js"></script>
 </body>
 </html>

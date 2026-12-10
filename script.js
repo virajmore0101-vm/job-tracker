@@ -1,7 +1,34 @@
+// script.js: the main app (form, list, filters, saving, theme, export/import, shortcuts)
+
 const form = document.querySelector("form");
+const submitButton = document.querySelector("#submitBtn");
+const formError = document.querySelector("#formError");
+const searchBox = document.querySelector("#search");
+const viewToggle = document.querySelector("#viewToggle");
+const themeButton = document.querySelector("#theme");
+
 let applications = JSON.parse(localStorage.getItem("applications")) || [];
 let editing = null;
+let pendingFocus = null;
+let toastTimer = null;
+
+const STATUSES = ["Applied", "Interviewing", "Offer", "Rejected"];
 const statusOrder = { Applied: 0, Interviewing: 1, Offer: 2, Rejected: 3 };
+
+// ---------- small helpers ----------
+function save() {
+    localStorage.setItem("applications", JSON.stringify(applications));
+}
+
+function showToast(message) {
+    const toast = document.querySelector("#toast");
+    toast.textContent = message;
+    toast.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () {
+        toast.classList.remove("show");
+    }, 2200);
+}
 
 function todayString() {
     const d = new Date();
@@ -44,16 +71,17 @@ function refreshTagFilter() {
     select.value = all.indexOf(current) === -1 ? "" : current;
 }
 
+// ---------- summary line, charts and board ----------
 function updateSummary() {
-    const interviewing = applications.filter(function (a) { return a.status === "Interviewing"; }).length;
-    const offers = applications.filter(function (a) { return a.status === "Offer"; }).length;
-    const rejected = applications.filter(function (a) { return a.status === "Rejected"; }).length;
+    const count = function (status) {
+        return applications.filter(function (a) { return a.status === status; }).length;
+    };
     const due = applications.filter(isDue).length;
     document.querySelector("#summary").textContent =
         "Total: " + applications.length +
-        " · Interviewing: " + interviewing +
-        " · Offers: " + offers +
-        " · Rejected: " + rejected +
+        " · Interviewing: " + count("Interviewing") +
+        " · Offers: " + count("Offer") +
+        " · Rejected: " + count("Rejected") +
         " · Follow-ups due: " + due;
     document.querySelector("#empty").style.display = applications.length === 0 ? "block" : "none";
     refreshTagFilter();
@@ -62,8 +90,9 @@ function updateSummary() {
     drawBoard();
 }
 
+// ---------- the list: filter, sort, draw ----------
 function visibleApplications() {
-    const text = document.querySelector("#search").value.toLowerCase();
+    const text = searchBox.value.toLowerCase();
     const status = document.querySelector("#statusFilter").value;
     const tag = document.querySelector("#tagFilter").value;
     const sort = document.querySelector("#sortBy").value;
@@ -133,9 +162,11 @@ function showApplication(app) {
         const tagBox = document.createElement("div");
         tagBox.className = "tags";
         app.tags.forEach(function (t) {
-            const chip = document.createElement("span");
+            const chip = document.createElement("button");
+            chip.type = "button";
             chip.className = "tag";
             chip.textContent = t;
+            chip.setAttribute("aria-label", "Filter by tag " + t);
             chip.addEventListener("click", function () {
                 document.querySelector("#tagFilter").value = t;
                 renderList();
@@ -146,40 +177,44 @@ function showApplication(app) {
     }
 
     const statusSelect = document.createElement("select");
-    ["Applied", "Interviewing", "Offer", "Rejected"].forEach(function (status) {
+    STATUSES.forEach(function (status) {
         const option = document.createElement("option");
         option.textContent = status;
         statusSelect.appendChild(option);
     });
     statusSelect.value = app.status;
     statusSelect.className = "status " + app.status.toLowerCase();
+    statusSelect.setAttribute("aria-label", "Status for " + app.company);
     item.appendChild(statusSelect);
 
     statusSelect.addEventListener("change", function () {
         app.status = statusSelect.value;
         statusSelect.className = "status " + app.status.toLowerCase();
-        localStorage.setItem("applications", JSON.stringify(applications));
+        save();
         refreshFollow();
         updateSummary();
+        showToast("Status updated");
     });
 
     const deleteButton = document.createElement("button");
     deleteButton.textContent = "Delete";
+    deleteButton.setAttribute("aria-label", "Delete " + app.company + " " + app.role);
     item.appendChild(deleteButton);
 
     deleteButton.addEventListener("click", function () {
-        if (confirm("Are you sure?")) {
-            const index = applications.indexOf(app);
-            applications.splice(index, 1);
-            localStorage.setItem("applications", JSON.stringify(applications));
+        if (confirm("Delete " + app.company + " · " + app.role + "?")) {
+            applications.splice(applications.indexOf(app), 1);
+            save();
             updateSummary();
             renderList();
+            showToast("Application deleted");
         }
     });
 
     const editButton = document.createElement("button");
     editButton.textContent = "Edit";
     editButton.className = "edit";
+    editButton.setAttribute("aria-label", "Edit " + app.company + " " + app.role);
     item.appendChild(editButton);
 
     editButton.addEventListener("click", function () {
@@ -191,29 +226,55 @@ function showApplication(app) {
         document.querySelector("#tags").value = (app.tags || []).join(", ");
         document.querySelector("#notes").value = app.notes;
         editing = app;
-        document.querySelector("form button").textContent = "Save changes";
+        submitButton.textContent = "Save changes";
+        clearError();
         window.scrollTo(0, 0);
+        document.querySelector("#company").focus();
+        showToast("Editing · press Esc to cancel");
     });
 
     document.querySelector("#list").appendChild(item);
 }
 
-updateSummary();
-renderList();
+// ---------- the form: validate, add, edit ----------
+function clearError() {
+    formError.textContent = "";
+    formError.style.display = "";
+}
 
-["#search", "#statusFilter", "#tagFilter", "#sortBy"].forEach(function (selector) {
-    document.querySelector(selector).addEventListener(selector === "#search" ? "input" : "change", renderList);
-});
+function resetForm() {
+    form.reset();
+    editing = null;
+    submitButton.textContent = "Add application";
+    clearError();
+}
+
+function validate(company, role, date, followUp) {
+    if (!company) return "Please enter a company name.";
+    if (!role) return "Please enter a role.";
+    if (!date) return "Please choose the application date.";
+    if (followUp && followUp < date) return "The follow-up date can't be before the application date.";
+    return "";
+}
+
+form.addEventListener("input", clearError);
 
 form.addEventListener("submit", function (event) {
     event.preventDefault();
-    const company = document.querySelector("#company").value;
-    const role = document.querySelector("#role").value;
+    const company = document.querySelector("#company").value.trim();
+    const role = document.querySelector("#role").value.trim();
     const date = document.querySelector("#date").value;
     const followUp = document.querySelector("#followup").value;
     const status = document.querySelector("#status").value;
     const tags = parseTags(document.querySelector("#tags").value);
-    const notes = document.querySelector("#notes").value;
+    const notes = document.querySelector("#notes").value.trim();
+
+    const problem = validate(company, role, date, followUp);
+    if (problem) {
+        formError.textContent = problem;
+        formError.style.display = "block";
+        return;
+    }
 
     if (editing) {
         editing.company = company;
@@ -223,25 +284,29 @@ form.addEventListener("submit", function (event) {
         editing.status = status;
         editing.tags = tags;
         editing.notes = notes;
-        editing = null;
-        localStorage.setItem("applications", JSON.stringify(applications));
-        form.reset();
-        document.querySelector("form button").textContent = "Add application";
+        save();
+        resetForm();
         updateSummary();
         renderList();
+        showToast("Changes saved");
         return;
     }
 
-    const application = { company: company, role: role, date: date, followUp: followUp, status: status, tags: tags, notes: notes };
-    applications.unshift(application);
-    localStorage.setItem("applications", JSON.stringify(applications));
-    form.reset();
+    applications.unshift({ company: company, role: role, date: date, followUp: followUp, status: status, tags: tags, notes: notes });
+    save();
+    resetForm();
     updateSummary();
     renderList();
+    showToast("Application added");
 });
 
-const themeButton = document.querySelector("#theme");
+// ---------- search, filters and sort ----------
+searchBox.addEventListener("input", renderList);
+["#statusFilter", "#tagFilter", "#sortBy"].forEach(function (selector) {
+    document.querySelector(selector).addEventListener("change", renderList);
+});
 
+// ---------- dark mode ----------
 function setThemeLabel() {
     themeButton.textContent = document.body.classList.contains("dark") ? "Light mode" : "Dark mode";
 }
@@ -257,82 +322,7 @@ themeButton.addEventListener("click", function () {
     setThemeLabel();
 });
 
-var statusChart;
-function drawChart() {
-    const labels = ["Applied", "Interviewing", "Offer", "Rejected"];
-    const counts = labels.map(function (s) {
-        return applications.filter(function (a) { return a.status === s; }).length;
-    });
-    if (statusChart) statusChart.destroy();
-    Chart.defaults.color = "#999";
-    statusChart = new Chart(document.querySelector("#statusChart"), {
-        type: "bar",
-        data: { labels: labels, datasets: [{ data: counts, backgroundColor: ["#6366f1", "#f59e0b", "#22c55e", "#ef4444"], borderRadius: 6 }] },
-        options: { maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
-    });
-}
-
-var monthChart;
-function drawMonthChart() {
-    const names = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-    const counts = names.map(function (n, i) {
-        return applications.filter(function (a) { return new Date(a.date).getMonth() === i; }).length;
-    });
-    if (monthChart) monthChart.destroy();
-    monthChart = new Chart(document.querySelector("#monthChart"), {
-        type: "bar",
-        data: { labels: names, datasets: [{ data: counts, backgroundColor: "#6366f1", borderRadius: 6 }] },
-        options: { maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
-    });
-}
-
-function drawBoard() {
-    const colors = { Applied: "#6366f1", Interviewing: "#f59e0b", Offer: "#22c55e", Rejected: "#ef4444" };
-    const board = document.querySelector("#board");
-    board.innerHTML = "";
-    ["Applied", "Interviewing", "Offer", "Rejected"].forEach(function (status) {
-        const items = applications.filter(function (a) { return a.status === status; });
-        const column = document.createElement("div");
-        column.className = "column";
-        column.style.borderTop = "4px solid " + colors[status];
-        const title = document.createElement("h3");
-        title.textContent = status + " (" + items.length + ")";
-        column.appendChild(title);
-        column.addEventListener("dragover", function (event) {
-            event.preventDefault();
-            column.classList.add("over");
-        });
-        column.addEventListener("dragleave", function () {
-            column.classList.remove("over");
-        });
-        column.addEventListener("drop", function (event) {
-            event.preventDefault();
-            const index = Number(event.dataTransfer.getData("text/plain"));
-            const app = applications[index];
-            if (app && app.status !== status) {
-                app.status = status;
-                localStorage.setItem("applications", JSON.stringify(applications));
-                updateSummary();
-                renderList();
-            } else {
-                updateSummary();
-            }
-        });
-        items.forEach(function (app) {
-            const card = document.createElement("div");
-            card.className = "kcard";
-            card.draggable = true;
-            card.textContent = app.company + " · " + app.role + (isDue(app) ? " ⏰" : "");
-            card.addEventListener("dragstart", function (event) {
-                event.dataTransfer.setData("text/plain", String(applications.indexOf(app)));
-            });
-            column.appendChild(card);
-        });
-        board.appendChild(column);
-    });
-}
-
-const viewToggle = document.querySelector("#viewToggle");
+// ---------- list / board switch ----------
 viewToggle.addEventListener("click", function () {
     const boardOn = document.querySelector("#board").style.display === "none";
     document.querySelector("#board").style.display = boardOn ? "grid" : "none";
@@ -340,15 +330,24 @@ viewToggle.addEventListener("click", function () {
     viewToggle.textContent = boardOn ? "List view" : "Board view";
 });
 
+// ---------- export and import ----------
 document.querySelector("#exportBtn").addEventListener("click", function () {
     const blob = new Blob([JSON.stringify(applications, null, 2)], { type: "application/json" });
     const link = document.createElement("a");
     link.href = URL.createObjectURL(blob);
     link.download = "job-applications.json";
     link.click();
+    showToast("Exported " + applications.length + " applications");
 });
 
-document.querySelector("#importFile").addEventListener("change", function (event) {
+const importButton = document.querySelector("#importBtn");
+const importFile = document.querySelector("#importFile");
+
+importButton.addEventListener("click", function () {
+    importFile.click();
+});
+
+importFile.addEventListener("change", function (event) {
     const file = event.target.files[0];
     if (!file) return;
     const reader = new FileReader();
@@ -363,9 +362,10 @@ document.querySelector("#importFile").addEventListener("change", function (event
                 return;
             }
             applications = data;
-            localStorage.setItem("applications", JSON.stringify(applications));
+            save();
             updateSummary();
             renderList();
+            showToast("Imported " + data.length + " applications");
         } catch (error) {
             alert("That file is not a valid export.");
         }
@@ -373,3 +373,37 @@ document.querySelector("#importFile").addEventListener("change", function (event
     };
     reader.readAsText(file);
 });
+
+// ---------- keyboard shortcuts ----------
+document.addEventListener("keydown", function (event) {
+    if (event.key === "Escape") {
+        if (editing) {
+            resetForm();
+            showToast("Edit cancelled");
+        } else if (document.activeElement === searchBox && searchBox.value) {
+            searchBox.value = "";
+            renderList();
+        }
+        return;
+    }
+    const tagName = event.target.tagName;
+    const typing = tagName === "INPUT" || tagName === "TEXTAREA" || tagName === "SELECT";
+    if (typing || event.metaKey || event.ctrlKey || event.altKey) return;
+
+    if (event.key === "/") {
+        event.preventDefault();
+        searchBox.focus();
+    } else if (event.key === "n") {
+        event.preventDefault();
+        window.scrollTo(0, 0);
+        document.querySelector("#company").focus();
+    } else if (event.key === "b") {
+        viewToggle.click();
+    } else if (event.key === "t") {
+        themeButton.click();
+    }
+});
+
+// ---------- start ----------
+updateSummary();
+renderList();
