@@ -28,6 +28,9 @@ https://virajmore0101-vm.github.io/job-tracker/
 - Follow-up dates with due reminders
 - Tags on applications, with a tag filter
 - Sorting by date, company, status or follow-up date
+- Form validation with clear messages and confirmation toasts
+- Keyboard shortcuts and a keyboard-friendly Kanban board
+- Accessible labels, skip link and reduced-motion support
 
 ## Built with
 - HTML
