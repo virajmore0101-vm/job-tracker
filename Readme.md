@@ -55,8 +55,10 @@ No installation needed.
 
 ## Project structure
 - `index.html`: the page layout and the form
-- `script.js`: all the logic (adding, showing, updating, deleting, saving)
-- Summary counts, readable dates, and delete confirmation.
+- `script.js`: the main app logic (form, list, filters, saving, export and import)
+- `charts.js`: the status and monthly charts
+- `board.js`: the Kanban board
+- `style.css`: all the styling, including dark mode and the phone layout
 
 ## What I learned
 - How HTML forms work, and the difference between writing code and using it in the browser
@@ -88,3 +90,8 @@ Edit, dark mode, newest-first sorting and summary counts working.
 Kanban board, charts, export and import, and a live demo.
 
 ![Day 16](Screenshots/day-16.png) 
+
+### Day 18
+Validation, keyboard shortcuts, accessibility and cleaner code structure.
+
+![Day 18](Screenshots/day-18.png)
