@@ -433,3 +433,14 @@ body.dark .kcard {
         transition: none !important;
     }
 }
+
+input[type="date"] {
+    -webkit-appearance: none;
+    appearance: none;
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    min-height: 34px;
+    line-height: 1.2;
+}
