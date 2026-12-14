@@ -1,0 +1,22 @@
+-- schema.sql: draft database design for the job tracker
+
+CREATE TABLE applications (
+    id INTEGER PRIMARY KEY,
+    company TEXT NOT NULL,
+    role TEXT NOT NULL,
+    applied_on TEXT NOT NULL,
+    follow_up TEXT,
+    status TEXT NOT NULL CHECK (status IN ('Applied', 'Interviewing', 'Offer', 'Rejected')),
+    notes TEXT
+);
+
+CREATE TABLE tags (
+    id INTEGER PRIMARY KEY,
+    name TEXT NOT NULL UNIQUE
+);
+
+CREATE TABLE application_tags (
+    application_id INTEGER NOT NULL REFERENCES applications(id) ON DELETE CASCADE,
+    tag_id INTEGER NOT NULL REFERENCES tags(id) ON DELETE CASCADE,
+    PRIMARY KEY (application_id, tag_id)
+);
