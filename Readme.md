@@ -73,6 +73,7 @@ No installation needed.
 - Export and import
 - Live version on GitHub Pages
 - Database design drafted in `schema.sql`
+- Database design drafted in `schema.sql`
 
 ## Author
 Viraj More · [GitHub](https://github.com/virajmore0101-vm)
