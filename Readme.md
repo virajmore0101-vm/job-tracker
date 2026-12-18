@@ -66,6 +66,7 @@ No installation needed.
 - Storing data with objects, arrays, and localStorage, and why `JSON.stringify` and `JSON.parse` are needed
 - Debugging real errors, like hidden spaces in a file name and case-sensitive names in JavaScript
 - Using Git to save my progress step by step and publish it on GitHub
+-Tags need their own table to store data in a arrangeed way and keep the data together
 
 ## Coming next
 - Dashboard with charts
