@@ -67,6 +67,9 @@ No installation needed.
 - Debugging real errors, like hidden spaces in a file name and case-sensitive names in JavaScript
 - Using Git to save my progress step by step and publish it on GitHub
 -Tags need their own table to store data in a arrangeed way and keep the data together
+- `.trim()` removes spaces from the start and end of text, so a name made only of spaces counts as empty
+- `charts.js` and `board.js` load before `script.js` because `script.js` calls their functions when it starts
+- Keyboard focus is lost when the Board redraws, so `pendingFocus` remembers which card moved and focuses it again
 
 ## Coming next
 - Dashboard with charts
