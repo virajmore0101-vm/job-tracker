@@ -13,7 +13,7 @@ fs.mkdirSync(path.join(__dirname, "data"), { recursive: true });
 const db = new DatabaseSync(path.join(__dirname, "data", "tracker.db"));
 db.exec("PRAGMA foreign_keys = ON");
 const schema = fs.readFileSync(path.join(__dirname, "schema.sql"), "utf8");
-db.exec(schema.replace(/CREATE TABLE(?!\s+IF NOT EXISTS)/gi, "CREATE TABLE IF NOT EXISTS"));
+db.exec(schema.replace(/CREATE TABLE/g, "CREATE TABLE IF NOT EXISTS"));
 
 // ---------- helpers ----------
 function tagsFor(applicationId) {
@@ -64,19 +64,21 @@ function cleanInput(body) {
     return { error: error, values: { company, role, applied_on, follow_up, status, notes, tags } };
 }
 
-// ---------- the API ----------
+// ---------- the web server ----------
 const app = express();
 app.use(express.json());
 
+// Serve ONLY the front-end files, by name (serving the whole folder would expose the database)
+["index.html", "style.css", "script.js", "charts.js", "board.js"].forEach(function (file) {
+    app.get("/" + file, function (req, res) {
+        res.sendFile(path.join(__dirname, file));
+    });
+});
 app.get("/", function (req, res) {
     res.sendFile(path.join(__dirname, "index.html"));
 });
 
-["style.css", "charts.js", "board.js", "script.js"].forEach(function (filename) {
-    app.get("/" + filename, function (req, res) {
-        res.sendFile(path.join(__dirname, filename));
-    });
-});
+// ---------- the API ----------
 
 // GET /api/applications: every application, with its tags
 app.get("/api/applications", function (req, res) {

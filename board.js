@@ -1,12 +1,8 @@
 // board.js: the Kanban board (drag and drop, plus arrow keys)
 
-function moveTo(app, status) {
+async function moveTo(app, status) {
     if (!app || app.status === status) return;
-    app.status = status;
-    save();
-    updateSummary();
-    renderList();
-    showToast("Moved to " + status);
+    if (await updateApplication(app, { ...app, status: status })) showToast("Moved to " + status);
 }
 
 function drawBoard() {
