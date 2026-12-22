@@ -78,6 +78,7 @@ No installation needed.
 - Live version on GitHub Pages
 - Database design drafted in `schema.sql`
 - Database design drafted in `schema.sql`
+- Backend API with SQLite is built; connecting the page to it is in progress on a branch
 
 ## Author
 Viraj More · [GitHub](https://github.com/virajmore0101-vm)
