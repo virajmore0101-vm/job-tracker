@@ -77,8 +77,8 @@ No installation needed.
 - Export and import
 - Live version on GitHub Pages
 - Database design drafted in `schema.sql`
-- Database design drafted in `schema.sql`
-- Backend API with SQLite is built; connecting the page to it is in progress on a branch
+- Backend API with SQLite is available for local development
+- GitHub Pages uses localStorage; dual-mode support is next
 
 ## Author
 Viraj More · [GitHub](https://github.com/virajmore0101-vm)
@@ -96,7 +96,7 @@ Edit, dark mode, newest-first sorting and summary counts working.
 ### Day 16
 Kanban board, charts, export and import, and a live demo.
 
-![Day 16](Screenshots/day-16.png) 
+![Day 16](Screenshots/day-16.png)
 
 ### Day 18
 Validation, keyboard shortcuts, accessibility and cleaner code structure.
