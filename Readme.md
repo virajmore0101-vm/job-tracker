@@ -77,8 +77,8 @@ No installation needed.
 - Export and import
 - Live version on GitHub Pages
 - Database design drafted in `schema.sql`
-- Backend API with SQLite is available for local development
-- GitHub Pages uses localStorage; dual-mode support is next
+- SQLite backend implemented for local development; startup debugging remains
+- GitHub Pages continues using localStorage; hosted backend integration is planned
 
 ## Author
 Viraj More · [GitHub](https://github.com/virajmore0101-vm)
@@ -102,3 +102,8 @@ Kanban board, charts, export and import, and a live demo.
 Validation, keyboard shortcuts, accessibility and cleaner code structure.
 
 ![Day 18](Screenshots/day-18.png)
+
+### Day 27 — Project progress
+- Reviewed the live GitHub Pages deployment.
+- Documented the local SQLite backend architecture.
+- Identified server startup debugging as the next development task.
