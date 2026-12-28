@@ -127,6 +127,26 @@ app.delete("/api/applications/:id", function (req, res) {
     if (result.changes === 0) return res.status(404).json({ error: "application not found" });
     res.status(204).end();
 });
+// GET /api/stats: dashboard statistics
+app.get("/api/stats", function (req, res) {
+    const total = db.prepare(
+        "SELECT COUNT(*) AS total FROM applications"
+    ).get().total;
+
+    const byStatus = db.prepare(
+        "SELECT status, COUNT(*) AS total FROM applications GROUP BY status"
+    ).all();
+
+    const upcomingFollowUps = db.prepare(
+        "SELECT COUNT(*) AS total FROM applications WHERE follow_up >= date('now') AND status IN ('Applied', 'Interviewing')"
+    ).get().total;
+
+    res.json({
+        total,
+        byStatus,
+        upcomingFollowUps
+    });
+});
 
 // Any error (like bad JSON) comes back as JSON, not an HTML page
 app.use(function (err, req, res, next) {
