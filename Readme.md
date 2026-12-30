@@ -105,9 +105,11 @@ Validation, keyboard shortcuts, accessibility and cleaner code structure.
 ![Day 18](Screenshots/day-18.png)
 
 ### Day 27 — Project progress
-- Reviewed the live GitHub Pages deployment.
-- Documented the local SQLite backend architecture.
-- Identified server startup debugging as the next development task.
+### Day 27 — Project progress
+- Completed the local SQLite backend integration.
+- Connected the frontend to the backend API.
+- Preserved localStorage support for GitHub Pages.
+- Added local installation and setup instructions.
 ## Run Locally
 
 ### Requirements
