@@ -7,6 +7,9 @@ const searchBox = document.querySelector("#search");
 const viewToggle = document.querySelector("#viewToggle");
 const themeButton = document.querySelector("#theme");
 
+const API_MODE = window.location.hostname === "localhost" ||
+    window.location.hostname === "127.0.0.1";
+
 let applications = JSON.parse(localStorage.getItem("applications")) || [];
 let editing = null;
 let pendingFocus = null;
@@ -18,6 +21,45 @@ const statusOrder = { Applied: 0, Interviewing: 1, Offer: 2, Rejected: 3 };
 // ---------- small helpers ----------
 function save() {
     localStorage.setItem("applications", JSON.stringify(applications));
+}
+// ---------- API connection ----------
+function fromApi(app) {
+    return {
+        id: app.id,
+        company: app.company,
+        role: app.role,
+        date: app.applied_on,
+        followUp: app.follow_up || "",
+        status: app.status,
+        tags: app.tags || [],
+        notes: app.notes || ""
+    };
+}
+
+function toApi(app) {
+    return {
+        company: app.company,
+        role: app.role,
+        applied_on: app.date,
+        follow_up: app.followUp || null,
+        status: app.status,
+        tags: app.tags || [],
+        notes: app.notes || null
+    };
+}
+
+async function apiRequest(path, options = {}) {
+    const response = await fetch("/api" + path, {
+        headers: { "Content-Type": "application/json" },
+        ...options
+    });
+
+    if (!response.ok) {
+        throw new Error("API request failed: " + response.status);
+    }
+
+    if (response.status === 204) return null;
+    return response.json();
 }
 
 function showToast(message) {
@@ -201,13 +243,26 @@ function showApplication(app) {
     deleteButton.setAttribute("aria-label", "Delete " + app.company + " " + app.role);
     item.appendChild(deleteButton);
 
-    deleteButton.addEventListener("click", function () {
-        if (confirm("Delete " + app.company + " · " + app.role + "?")) {
-            applications.splice(applications.indexOf(app), 1);
-            save();
-            updateSummary();
-            renderList();
-            showToast("Application deleted");
+  deleteButton.addEventListener("click", async function () {
+               if (confirm("Delete " + app.company + " · " + app.role + "?")) {
+            try {
+                if (API_MODE) {
+                    await apiRequest("/applications/" + app.id, {
+                        method: "DELETE"
+                    });
+                }
+
+                applications.splice(applications.indexOf(app), 1);
+
+                if (!API_MODE) save();
+
+                updateSummary();
+                renderList();
+                showToast("Application deleted");
+            } catch (error) {
+                console.error(error);
+                showToast("Could not delete application");
+            }
         }
     });
 
@@ -259,7 +314,7 @@ function validate(company, role, date, followUp) {
 
 form.addEventListener("input", clearError);
 
-form.addEventListener("submit", function (event) {
+form.addEventListener("submit", async function (event) {
     event.preventDefault();
     const company = document.querySelector("#company").value.trim();
     const role = document.querySelector("#role").value.trim();
@@ -275,29 +330,58 @@ form.addEventListener("submit", function (event) {
         formError.style.display = "block";
         return;
     }
+    try {
+        if (editing) {
+            editing.company = company;
+            editing.role = role;
+            editing.date = date;
+            editing.followUp = followUp;
+            editing.status = status;
+            editing.tags = tags;
+            editing.notes = notes;
 
-    if (editing) {
-        editing.company = company;
-        editing.role = role;
-        editing.date = date;
-        editing.followUp = followUp;
-        editing.status = status;
-        editing.tags = tags;
-        editing.notes = notes;
-        save();
+            if (API_MODE) {
+                await apiRequest("/applications/" + editing.id, {
+                    method: "PUT",
+                    body: JSON.stringify(toApi(editing))
+                });
+                applications = (await apiRequest("/applications")).map(fromApi);
+            } else {
+                save();
+            }
+
+            resetForm();
+            updateSummary();
+            renderList();
+            showToast("Changes saved");
+            return;
+        }
+
+        const newApp = {
+            company, role, date, followUp, status, tags, notes
+        };
+
+        if (API_MODE) {
+            await apiRequest("/applications", {
+                method: "POST",
+                body: JSON.stringify(toApi(newApp))
+            });
+            applications = (await apiRequest("/applications")).map(fromApi);
+        } else {
+            applications.unshift(newApp);
+            save();
+        }
+
         resetForm();
         updateSummary();
         renderList();
-        showToast("Changes saved");
-        return;
+        showToast("Application added");
+    } catch (error) {
+        console.error(error);
+        showToast("Could not save application");
     }
 
-    applications.unshift({ company: company, role: role, date: date, followUp: followUp, status: status, tags: tags, notes: notes });
-    save();
-    resetForm();
-    updateSummary();
-    renderList();
-    showToast("Application added");
+
 });
 
 // ---------- search, filters and sort ----------
@@ -347,63 +431,78 @@ importButton.addEventListener("click", function () {
     importFile.click();
 });
 
-importFile.addEventListener("change", function (event) {
+importFile.addEventListener("change", async function (event) {
     const file = event.target.files[0];
     if (!file) return;
+
     const reader = new FileReader();
-    reader.onload = function () {
+
+    reader.onload = async function () {
         try {
             const data = JSON.parse(reader.result);
-            if (!Array.isArray(data) || !data.every(function (a) { return a && a.company && a.role; })) {
-                throw new Error("bad file");
+
+            if (!Array.isArray(data) ||
+                !data.every(function (a) {
+                    return a && a.company && a.role;
+                })) {
+                throw new Error("Invalid file");
             }
-            if (!confirm("Replace your " + applications.length + " applications with " + data.length + " from the file?")) {
-                event.target.value = "";
+
+            if (!confirm("Replace your " + applications.length +
+                " applications with " + data.length + " from the file?")) {
                 return;
             }
-            applications = data;
-            save();
+
+            if (API_MODE) {
+                const existing = await apiRequest("/applications");
+
+                for (const app of existing) {
+                    await apiRequest("/applications/" + app.id, {
+                        method: "DELETE"
+                    });
+                }
+
+                for (const app of data) {
+                    await apiRequest("/applications", {
+                        method: "POST",
+                        body: JSON.stringify(toApi(app))
+                    });
+                }
+
+                applications = (await apiRequest("/applications")).map(fromApi);
+            } else {
+                applications = data;
+                save();
+            }
+
             updateSummary();
             renderList();
             showToast("Imported " + data.length + " applications");
+
         } catch (error) {
-            alert("That file is not a valid export.");
+            console.error(error);
+            alert("Import failed. Check the file and server connection.");
+        } finally {
+            event.target.value = "";
         }
-        event.target.value = "";
     };
+
     reader.readAsText(file);
 });
-
-// ---------- keyboard shortcuts ----------
-document.addEventListener("keydown", function (event) {
-    if (event.key === "Escape") {
-        if (editing) {
-            resetForm();
-            showToast("Edit cancelled");
-        } else if (document.activeElement === searchBox && searchBox.value) {
-            searchBox.value = "";
-            renderList();
+// ---------- initialize app ----------
+async function initializeApp() {
+    if (API_MODE) {
+        try {
+            const data = await apiRequest("/applications");
+            applications = data.map(fromApi);
+        } catch (error) {
+            console.error(error);
+            showToast("Could not connect to the server");
         }
-        return;
     }
-    const tagName = event.target.tagName;
-    const typing = tagName === "INPUT" || tagName === "TEXTAREA" || tagName === "SELECT";
-    if (typing || event.metaKey || event.ctrlKey || event.altKey) return;
 
-    if (event.key === "/") {
-        event.preventDefault();
-        searchBox.focus();
-    } else if (event.key === "n") {
-        event.preventDefault();
-        window.scrollTo(0, 0);
-        document.querySelector("#company").focus();
-    } else if (event.key === "b") {
-        viewToggle.click();
-    } else if (event.key === "t") {
-        themeButton.click();
-    }
-});
+    updateSummary();
+    renderList();
+}
 
-// ---------- start ----------
-updateSummary();
-renderList();
+initializeApp();
