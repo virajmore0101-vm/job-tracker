@@ -77,8 +77,9 @@ No installation needed.
 - Export and import
 - Live version on GitHub Pages
 - Database design drafted in `schema.sql`
-- SQLite backend implemented for local development; startup debugging remains
-- GitHub Pages continues using localStorage; hosted backend integration is planned
+- Node.js and SQLite backend running locally
+- Frontend supports both SQLite API and localStorage modes
+- GitHub Pages uses localStorage; local development uses SQLite
 
 ## Author
 Viraj More · [GitHub](https://github.com/virajmore0101-vm)
@@ -107,3 +108,25 @@ Validation, keyboard shortcuts, accessibility and cleaner code structure.
 - Reviewed the live GitHub Pages deployment.
 - Documented the local SQLite backend architecture.
 - Identified server startup debugging as the next development task.
+## Run Locally
+
+### Requirements
+- Node.js
+
+### Setup
+
+1. Clone the repository.
+2. Install dependencies:
+
+   npm install
+
+3. Start the server:
+
+   npm start
+
+4. Open http://localhost:3000
+
+The local application uses SQLite to store job applications
+in `data/tracker.db`.
+
+The GitHub Pages deployment continues to use localStorage.
