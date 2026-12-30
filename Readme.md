@@ -77,7 +77,7 @@ No installation needed.
 - Export and import
 - Live version on GitHub Pages
 - Database design drafted in `schema.sql`
-- SQLite backend implemented for local development; startup debugging remains
+- Backend API with SQLite is built and runs locally; connecting the live page to it is next
 - GitHub Pages continues using localStorage; hosted backend integration is planned
 
 ## Author
