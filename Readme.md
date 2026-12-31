@@ -31,6 +31,7 @@ https://virajmore0101-vm.github.io/job-tracker/
 - Form validation with clear messages and confirmation toasts
 - Keyboard shortcuts and a keyboard-friendly Kanban board
 - Accessible labels, skip link and reduced-motion support
+- Added an index on application_tags.tag_id to improve tag lookup performance.
 
 ## Built with
 - HTML
