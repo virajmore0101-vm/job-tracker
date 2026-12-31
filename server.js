@@ -53,6 +53,13 @@ function cleanInput(body) {
         : [];
 
     const dateOk = /^\d{4}-\d{2}-\d{2}$/;
+
+function validDate(value) {
+    if (!dateOk.test(value)) return false;
+    const date = new Date(value + "T00:00:00Z");
+    return !Number.isNaN(date.getTime()) &&
+        date.toISOString().slice(0, 10) === value;
+}
     let error = "";
     if (!company) error = "company is required";
     else if (!role) error = "role is required";
