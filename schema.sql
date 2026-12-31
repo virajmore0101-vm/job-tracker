@@ -20,3 +20,5 @@ CREATE TABLE IF NOT EXISTS application_tags (
     tag_id INTEGER NOT NULL REFERENCES tags(id) ON DELETE CASCADE,
     PRIMARY KEY (application_id, tag_id)
 );
+CREATE INDEX IF NOT EXISTS idx_application_tags_tag_id
+ON application_tags(tag_id);
