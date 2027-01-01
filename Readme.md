@@ -107,3 +107,7 @@ Validation, keyboard shortcuts, accessibility and cleaner code structure.
 - Reviewed the live GitHub Pages deployment.
 - Documented the local SQLite backend architecture.
 - Identified server startup debugging as the next development task.
+
+### 1 January 2027 — Pull request
+- Opened pull request #1 for the dual-mode frontend integration.
+- Reviewing the changes before merging into main.
