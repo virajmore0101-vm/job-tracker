@@ -1,12 +1,31 @@
 // board.js: the Kanban board (drag and drop, plus arrow keys)
 
-function moveTo(app, status) {
+async function moveTo(app, status) {
     if (!app || app.status === status) return;
+
+    const previousStatus = app.status;
     app.status = status;
-    save();
-    updateSummary();
-    renderList();
-    showToast("Moved to " + status);
+
+    try {
+        if (API_MODE) {
+            await apiRequest("/applications/" + app.id, {
+                method: "PUT",
+                body: JSON.stringify(toApi(app))
+            });
+        } else {
+            save();
+        }
+
+        updateSummary();
+        renderList();
+        showToast("Moved to " + status);
+    } catch (error) {
+        app.status = previousStatus;
+        console.error(error);
+        updateSummary();
+        renderList();
+        showToast("Could not update status");
+    }
 }
 
 function drawBoard() {

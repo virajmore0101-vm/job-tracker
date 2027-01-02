@@ -31,6 +31,7 @@ https://virajmore0101-vm.github.io/job-tracker/
 - Form validation with clear messages and confirmation toasts
 - Keyboard shortcuts and a keyboard-friendly Kanban board
 - Accessible labels, skip link and reduced-motion support
+- Added an index on application_tags.tag_id to improve tag lookup performance.
 
 ## Built with
 - HTML
@@ -77,8 +78,14 @@ No installation needed.
 - Export and import
 - Live version on GitHub Pages
 - Database design drafted in `schema.sql`
+<<<<<<< HEAD
+- Node.js and SQLite backend running locally
+- Frontend supports both SQLite API and localStorage modes
+- GitHub Pages uses localStorage; local development uses SQLite
+=======
 - Backend API with SQLite is built and runs locally; connecting the live page to it is next
 - GitHub Pages continues using localStorage; hosted backend integration is planned
+>>>>>>> main
 
 ## Author
 Viraj More · [GitHub](https://github.com/virajmore0101-vm)
@@ -104,9 +111,11 @@ Validation, keyboard shortcuts, accessibility and cleaner code structure.
 ![Day 18](Screenshots/day-18.png)
 
 ### Day 27 — Project progress
+- Node.js and SQLite backend running locally.
+- Frontend supports both SQLite API and localStorage modes.
+- GitHub Pages uses localStorage; local development uses SQLite.
 - Reviewed the live GitHub Pages deployment.
 - Documented the local SQLite backend architecture.
-- Identified server startup debugging as the next development task.
 
 ### 1 January 2027 — Pull request
 - Opened pull request #1 for the dual-mode frontend integration.
